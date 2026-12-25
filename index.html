@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sevgi Kalbi</title>
+<style>
+:root{color-scheme:dark;--bg:#050203;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{display:flex;align-items:center;justify-content:center;overflow-x:hidden;
+ font-family:"Segoe UI","Noto Sans","Noto Sans JP","Noto Sans KR","Noto Sans Thai","Noto Sans Devanagari",system-ui,sans-serif;
+ background:radial-gradient(ellipse at 50% 45%,#2a0509 0%,#0b0305 45%,var(--bg) 100%)}
+#heart{position:relative;display:flex;flex-direction:column;align-items:center;animation:beat 2.6s ease-in-out 12s infinite;transform-origin:50% 55%}
+.row{display:flex;justify-content:center;white-space:nowrap}
+.seg{display:flex;justify-content:space-between;align-items:baseline;flex:none}
+.w{display:inline-block;font-weight:600;opacity:0;cursor:default;
+ text-shadow:0 0 .5em currentColor,0 0 1.4em rgba(255,40,20,.45);
+ animation:in 1.8s ease forwards;transition:transform .25s ease,text-shadow .25s ease,filter .25s ease}
+.w:hover{transform:scale(1.35);filter:brightness(1.35);z-index:2;position:relative;
+ text-shadow:0 0 .4em #fff,0 0 1.2em currentColor,0 0 2.4em rgba(255,60,30,.8)}
+
+/* DEFNE: kalbin ortasında neon-cam harfler */
+#name{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:3;
+ display:flex;gap:.04em;white-space:nowrap;line-height:1;pointer-events:none;
+ font-family:Didot,"Bodoni 72",Georgia,"Times New Roman",serif}
+#name::before{content:"";position:absolute;inset:-25% -12%;z-index:-1;
+ background:radial-gradient(closest-side,rgba(5,2,3,.55),rgba(5,2,3,0))}
+.l{appearance:none;-webkit-appearance:none;border:0;background:none;margin:0;padding:0 .02em;
+ font:inherit;font-weight:700;cursor:pointer;pointer-events:auto;opacity:0;
+ color:rgba(255,225,222,.55);-webkit-text-stroke:max(1px,.012em) #fff;
+ text-shadow:0 0 .08em #ff8a80,0 0 .28em #ff1f3d,0 0 .6em rgba(255,20,50,.6);
+ animation:in 1.8s ease forwards;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ transition:transform .25s ease,color .25s ease,text-shadow .25s ease}
+.l.lit,.l:focus-visible{color:#fff;transform:translateY(-.04em) scale(1.12);
+ text-shadow:0 0 .1em #fff,0 0 .35em #ff4d67,0 0 .9em #ff1f3d}
+@media (hover:hover){.l:hover{color:#fff;transform:translateY(-.04em) scale(1.12);
+ text-shadow:0 0 .1em #fff,0 0 .35em #ff4d67,0 0 .9em #ff1f3d}}
+.l:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
+
+#note{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:5;
+ box-sizing:border-box;width:max-content;max-width:min(88vw,360px);padding:14px 20px;text-align:center;
+ color:#ffecea;font-size:16px;line-height:1.45;border-radius:18px;
+ background:rgba(60,8,16,.78);border:1px solid rgba(255,140,140,.45);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 28px rgba(255,30,60,.45);
+ opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:.35s ease}
+#note.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+@keyframes in{from{opacity:0;filter:blur(6px)}to{opacity:.95;filter:blur(0)}}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.025)}24%{transform:scale(1)}36%{transform:scale(1.015)}48%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#heart{animation:none}.w,.l{animation-duration:.01s;animation-delay:0s!important}.l,#note{transition:none}}
+</style>
+</head>
+<body>
+<main id="heart" aria-label="Farklı dillerde “seni seviyorum” ifadelerinden oluşan kalp ve ortasında Defne"></main>
+<div id="note" role="status" aria-live="polite"></div>
+<script>
+(function(){
+// İstediğin gibi değiştirebilirsin
+var NAME="DEFNE";
+var NOTE="Defne, hangi dilde söylersem söyleyeyim: seni çok seviyorum ❤️";
+
+var P=["Seni seviyorum","I love you","Te amo","Je t’aime","Ich liebe dich","Ti amo","愛してる","사랑해","Я тебя люблю","Σ’ αγαπώ","Aku cinta kamu","Kocham cię","Jag älskar dig","Ik hou van jou","Anh yêu em","Eu te amo","ฉันรักเธอ","मैं तुमसे प्यार करता हूँ","我爱你","Ana uhibbuka","Szeretlek","Rakastan sinua","Jeg elsker deg","Miluji tě","Te iubesc","Mahal kita","Mi amas vin","Nakupenda","Ndiyakuthanda","Σ’ αγαπάω"];
+var host=document.getElementById("heart");
+var note=document.getElementById("note");
+var cv=document.createElement("canvas").getContext("2d");
+var noteTimer;
+
+function hideNote(){note.classList.remove("show")}
+function showNote(){
+  note.textContent=NOTE;
+  note.classList.add("show");
+  clearTimeout(noteTimer);
+  noteTimer=setTimeout(hideNote,5000);
+}
+function buildName(W){
+  var box=document.createElement("div");
+  box.id="name";
+  box.style.fontSize=(W*0.15)+"px";
+  NAME.split("").forEach(function(ch,i){
+    var b=document.createElement("button");
+    b.type="button";b.className="l";b.textContent=ch;
+    b.setAttribute("aria-label",ch+" harfi, sevgi notunu göster");
+    b.style.animationDelay=(1600+i*350)+"ms";
+    var t;
+    b.addEventListener("click",function(){
+      b.classList.add("lit");
+      clearTimeout(t);
+      t=setTimeout(function(){b.classList.remove("lit")},900);
+      showNote();
+    });
+    box.appendChild(b);
+  });
+  host.appendChild(box);
+}
+document.addEventListener("click",function(e){if(!e.target.closest(".l"))hideNote()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")hideNote()});
+
+// Kalp denklemi: (x²+y²−1)³ − x²y³ ≤ 0  → içeride
+function inside(x,y){var a=x*x+y*y-1;return a*a*a-x*x*y*y*y<=0}
+function intervals(y){
+  var out=[],start=null,step=0.01;
+  for(var x=-1.4;x<=1.4;x+=step){
+    var i=inside(x,y);
+    if(i&&start===null)start=x;
+    if(!i&&start!==null){out.push([start,x]);start=null}
+  }
+  if(start!==null)out.push([start,1.4]);
+  return out;
+}
+function color(t,k){ // t: 0 üst → 1 alt
+  var h=18-t*22+(k%3)*3; // turuncu-kırmızıdan derin kırmızıya
+  return "hsl("+h+","+(95-t*8)+"%,"+(62-t*14)+"%)";
+}
+function build(){
+  host.innerHTML="";
+  var W=Math.min(window.innerWidth*0.94,window.innerHeight*0.98*1.05,820);
+  var scale=W/2.7;
+  var fs=Math.max(8,Math.min(22,W/30));
+  var lh=fs*1.32;
+  var yTop=1.28,yBot=-1.28;
+  var rows=Math.floor((yTop-yBot)*scale/lh);
+  cv.font="600 "+fs+"px sans-serif";
+  var gap=fs*0.7,idx=0,n=0;
+  for(var r=0;r<rows;r++){
+    var y=yTop-(r+0.5)*(yTop-yBot)/rows;
+    var segs=intervals(y);
+    if(!segs.length)continue;
+    var row=document.createElement("div");
+    row.className="row";row.style.height=lh+"px";row.style.lineHeight=lh+"px";row.style.fontSize=fs+"px";
+    var prevEnd=null,t=r/rows;
+    segs.forEach(function(s){
+      var w=(s[1]-s[0])*scale*0.96;
+      if(w<fs*3)return;
+      var words=[],sum=0;
+      while(true){
+        var p=P[(idx++)%P.length];
+        var pw=cv.measureText(p).width;
+        var need=sum+pw+(words.length?gap:0);
+        if(need>w){ if(!words.length){words.push(p);sum=pw} break;}
+        words.push(p);sum=need;
+      }
+      var seg=document.createElement("div");
+      seg.className="seg";seg.style.width=w+"px";
+      if(prevEnd!==null)seg.style.marginLeft=((s[0]-prevEnd)*scale)+"px";
+      if(words.length===1)seg.style.justifyContent="center";
+      words.forEach(function(p,k){
+        var sp=document.createElement("span");
+        sp.className="w";sp.textContent=p;
+        sp.style.color=color(t,n+k);
+        sp.style.animationDelay=(n*50+r*70)+"ms";
+        seg.appendChild(sp);
+      });
+      n+=words.length;
+      row.appendChild(seg);prevEnd=s[1];
+    });
+    host.appendChild(row);
+  }
+  buildName(W);
+}
+build();
+var tm;
+window.addEventListener("resize",function(){clearTimeout(tm);tm=setTimeout(build,200)});
+})();
+</script>
+</body>
+</html>
